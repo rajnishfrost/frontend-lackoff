@@ -1,0 +1,229 @@
+.home-page {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+.app-drawer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.drawer-header {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.drawer-header h1 {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.drawer-subtitle {
+  color: var(--text-secondary);
+  font-size: 1rem;
+}
+
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1.5rem;
+  padding: 1rem 0;
+  justify-items: center;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.app-card {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  aspect-ratio: 1;
+  justify-content: center;
+}
+
+.app-card:hover {
+  background-color: var(--hover-bg);
+  border-color: var(--text-primary);
+  transform: translateY(-4px);
+}
+
+.app-card:active {
+  transform: translateY(-2px);
+}
+
+.app-icon {
+  font-size: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-name {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  text-align: center;
+}
+
+.app-view {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.app-view-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.back-to-drawer {
+  background: none;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.back-to-drawer:hover {
+  background-color: var(--hover-bg);
+}
+
+.app-view-header h2 {
+  font-size: 1.75rem;
+  flex: 1;
+}
+
+.app-content {
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 3rem 2rem;
+  min-height: 400px;
+}
+
+.app-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1rem;
+  min-height: 300px;
+}
+
+.placeholder-icon {
+  font-size: 4rem;
+}
+
+.app-placeholder h3 {
+  font-size: 1.5rem;
+  margin-top: 1rem;
+}
+
+.app-placeholder p {
+  color: var(--text-secondary);
+  max-width: 400px;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+  .home-page {
+    padding: 0.5rem;
+  }
+
+  .app-drawer,
+  .app-view {
+    padding: 0.5rem;
+  }
+
+  .drawer-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .drawer-subtitle {
+    font-size: 0.9rem;
+  }
+
+  .app-grid {
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 1rem;
+  }
+
+  .app-card {
+    padding: 1rem;
+  }
+
+  .app-icon {
+    font-size: 2.5rem;
+  }
+
+  .app-name {
+    font-size: 0.875rem;
+  }
+
+  .app-view-header h2 {
+    font-size: 1.5rem;
+  }
+
+  .app-content {
+    padding: 2rem 1rem;
+    min-height: 300px;
+  }
+
+  .placeholder-icon {
+    font-size: 3rem;
+  }
+
+  .app-placeholder h3 {
+    font-size: 1.25rem;
+  }
+
+  .app-placeholder p {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-grid {
+    grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+    gap: 0.75rem;
+  }
+
+  .app-card {
+    padding: 0.75rem;
+  }
+
+  .app-icon {
+    font-size: 2rem;
+  }
+
+  .app-name {
+    font-size: 0.8rem;
+  }
+
+  .drawer-header {
+    margin-bottom: 1.5rem;
+  }
+
+  .app-view-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .back-to-drawer {
+    align-self: flex-start;
+  }
+}

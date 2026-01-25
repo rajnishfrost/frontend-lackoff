@@ -1,0 +1,120 @@
+const API_URL = '/api';
+
+// Helper function to get auth headers
+const getAuthHeaders = () => {
+  const user = JSON.parse(localStorage.getItem('user'));
+  return {
+    'Content-Type': 'application/json',
+    ...(user?.token && { Authorization: `Bearer ${user.token}` }),
+  };
+};
+
+// Auth API calls
+export const authAPI = {
+  // Signup
+  signup: async (userData) => {
+    const response = await fetch(`${API_URL}/auth/signup`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(userData),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Signup failed');
+    }
+
+    return data;
+  },
+
+  // Login
+  login: async (credentials) => {
+    const response = await fetch(`${API_URL}/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(credentials),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Login failed');
+    }
+
+    return data;
+  },
+
+  // Get current user
+  getMe: async () => {
+    const response = await fetch(`${API_URL}/auth/me`, {
+      method: 'GET',
+      headers: getAuthHeaders(),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to fetch user');
+    }
+
+    return data;
+  },
+};
+
+// User API calls
+export const userAPI = {
+  // Update profile
+  updateProfile: async (profileData) => {
+    const response = await fetch(`${API_URL}/users/profile`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(profileData),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to update profile');
+    }
+
+    return data;
+  },
+
+  // Update password
+  updatePassword: async (passwordData) => {
+    const response = await fetch(`${API_URL}/users/password`, {
+      method: 'PUT',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(passwordData),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to update password');
+    }
+
+    return data;
+  },
+
+  // Delete account
+  deleteAccount: async () => {
+    const response = await fetch(`${API_URL}/users/profile`, {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to delete account');
+    }
+
+    return data;
+  },
+};
