@@ -45,7 +45,15 @@ export const AuthProvider = ({ children }) => {
     try {
       setError(null);
       setIsLoading(true);
-      const data = await authAPI.signup(userData);
+
+      // Add signup_platform and signup_way to userData
+      const signupData = {
+        ...userData,
+        signup_platform: 'lackoff',
+        signup_way: 'email',
+      };
+
+      const data = await authAPI.signup(signupData);
       setUser(data);
       localStorage.setItem('user', JSON.stringify(data));
       setIsLoading(false);
