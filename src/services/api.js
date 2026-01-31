@@ -118,3 +118,43 @@ export const userAPI = {
     return data;
   },
 };
+
+// App API calls
+export const appAPI = {
+  // Get all apps
+  getApps: async () => {
+    const response = await fetch(`${API_URL}/apps`, {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to fetch apps');
+    }
+
+    return data;
+  },
+
+  // Create app
+  createApp: async (appData) => {
+    const response = await fetch(`${API_URL}/apps`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(appData),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to create app');
+    }
+
+    return data;
+  },
+};

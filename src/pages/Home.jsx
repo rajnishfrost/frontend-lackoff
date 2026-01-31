@@ -1,17 +1,30 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { appAPI } from '../services/api';
 import './Home.css';
 
 const Home = () => {
   const [selectedApp, setSelectedApp] = useState(null);
+  const [apps, setApps] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const apps = [
-    { id: 1, name: 'Notes', icon: '📝', color: '#ffffff', url: 'https://www.google.com/keep' },
-    { id: 2, name: 'Tasks', icon: '✓', color: '#ffffff', url: 'https://tasks.google.com' },
-    { id: 3, name: 'Calendar', icon: '📅', color: '#ffffff', url: 'https://calendar.google.com' },
-    { id: 4, name: 'Photos', icon: '📷', color: '#ffffff', url: 'https://photos.google.com' },
-    { id: 5, name: 'Music', icon: '🎵', color: '#ffffff', url: 'https://music.youtube.com' },
-    { id: 6, name: 'Settings', icon: '⚙️', color: '#ffffff', url: '#' },
-  ];
+  useEffect(() => {
+    fetchApps();
+  }, []);
+
+  const fetchApps = async () => {
+    try {
+      setLoading(true);
+      const data = await appAPI.getApps();
+      setApps(data);
+      setError('');
+    } catch (err) {
+      setError(err.message);
+      console.error('Error fetching apps:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleAppClick = (app) => {
     if (app.url && app.url !== '#') {
@@ -25,6 +38,31 @@ const Home = () => {
     setSelectedApp(null);
   };
 
+  const renderIcon = (app) => {
+    let iconType = app.iconType;
+
+    // Auto-detect icon type if not specified
+    if (!iconType) {
+      if (app.icon.startsWith('<svg')) {
+        iconType = 'svg';
+      } else if (app.icon.startsWith('http://') || app.icon.startsWith('https://') || app.icon.startsWith('/')) {
+        iconType = 'image';
+      } else {
+        iconType = 'emoji';
+      }
+    }
+
+    switch (iconType) {
+      case 'image':
+        return <img src={app.icon} alt={app.name} className="app-icon-img" />;
+      case 'svg':
+        return <div dangerouslySetInnerHTML={{ __html: app.icon }} className="app-icon-svg" />;
+      case 'emoji':
+      default:
+        return <div className="app-icon-emoji" style={{ color: app.color }}>{app.icon}</div>;
+    }
+  };
+
   return (
     <div className="home-page">
       {!selectedApp ? (
@@ -34,20 +72,28 @@ const Home = () => {
             <p className="drawer-subtitle">Choose an app to get started</p>
           </div>
 
-          <div className="app-grid">
-            {apps.map((app) => (
-              <div
-                key={app.id}
-                className="app-card"
-                onClick={() => handleAppClick(app)}
-              >
-                <div className="app-icon" style={{ color: app.color }}>
-                  {app.icon}
+          {loading ? (
+            <div className="loading-message">Loading apps...</div>
+          ) : error ? (
+            <div className="error-message">{error}</div>
+          ) : apps.length === 0 ? (
+            <div className="no-apps-message">No apps available. Please add some apps.</div>
+          ) : (
+            <div className="app-grid">
+              {apps.map((app) => (
+                <div
+                  key={app._id}
+                  className="app-card"
+                  onClick={() => handleAppClick(app)}
+                >
+                  <div className="app-icon">
+                    {renderIcon(app)}
+                  </div>
+                  <div className="app-name">{app.name}</div>
                 </div>
-                <div className="app-name">{app.name}</div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       ) : (
         <div className="app-view">
