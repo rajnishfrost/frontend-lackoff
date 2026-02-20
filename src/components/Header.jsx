@@ -20,7 +20,7 @@ const Header = ({ onLoginClick }) => {
   const handleLogout = () => {
     logout();
     setShowDropdown(false);
-    navigate('/');
+    navigate('/login?platform=lackoff');
   };
 
   return (
@@ -57,7 +57,7 @@ const Header = ({ onLoginClick }) => {
               )}
             </div>
           ) : (
-            <button className="login-btn" onClick={onLoginClick}>
+            <button className="login-btn" onClick={() => navigate('/login?platform=lackoff')}>
               Login / Signup
             </button>
           )}

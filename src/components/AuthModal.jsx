@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import GoogleOneTapButton from './GoogleOneTapButton';
 import './AuthModal.css';
 
 const AuthModal = ({ isOpen, onClose }) => {
@@ -11,7 +12,7 @@ const AuthModal = ({ isOpen, onClose }) => {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login, signup } = useAuth();
+  const { login, signup, googleLogin } = useAuth();
 
   if (!isOpen) return null;
 
@@ -54,6 +55,26 @@ const AuthModal = ({ isOpen, onClose }) => {
     } else {
       setError(result.error || 'Something went wrong');
     }
+  };
+
+  const handleGoogleSuccess = async (credential) => {
+    setLoading(true);
+    setError('');
+
+    const result = await googleLogin(credential);
+
+    setLoading(false);
+
+    if (result.success) {
+      setFormData({ name: '', email: '', password: '' });
+      onClose();
+    } else {
+      setError(result.error || 'Google sign-in failed');
+    }
+  };
+
+  const handleGoogleError = (errorMessage) => {
+    setError(errorMessage || 'Google sign-in failed');
   };
 
   const handleBackdropClick = (e) => {
@@ -120,6 +141,16 @@ const AuthModal = ({ isOpen, onClose }) => {
             {loading ? 'Please wait...' : isLogin ? 'Login' : 'Sign Up'}
           </button>
         </form>
+
+        <div className="auth-divider">
+          <span>or</span>
+        </div>
+
+        <GoogleOneTapButton
+          onSuccess={handleGoogleSuccess}
+          onError={handleGoogleError}
+          disabled={loading}
+        />
 
         <div className="auth-toggle">
           <p>

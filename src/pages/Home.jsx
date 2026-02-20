@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
+import { useAuth } from '../context/AuthContext';
 import { appAPI } from '../services/api';
 import './Home.css';
 
 const Home = () => {
+  const { isAuthenticated } = useAuth();
   const [selectedApp, setSelectedApp] = useState(null);
   const [apps, setApps] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -28,7 +30,16 @@ const Home = () => {
 
   const handleAppClick = (app) => {
     if (app.url && app.url !== '#') {
-      window.open(app.url, '_blank', 'noopener,noreferrer');
+      let url = app.url;
+      if (isAuthenticated) {
+        const storedUser = JSON.parse(localStorage.getItem('user'));
+        if (storedUser?.token) {
+          const urlObj = new URL(app.url);
+          urlObj.searchParams.set('token', storedUser.token);
+          url = urlObj.toString();
+        }
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
     } else {
       setSelectedApp(app);
     }

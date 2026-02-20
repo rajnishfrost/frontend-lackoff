@@ -37,23 +37,47 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       setError(err.message);
       setIsLoading(false);
+      if (err.needsVerification) {
+        return { success: false, error: err.message, needsVerification: true, email: err.email };
+      }
       return { success: false, error: err.message };
     }
   };
 
-  const signup = async (userData) => {
+  const signup = async (userData, platform = 'lackoff') => {
     try {
       setError(null);
       setIsLoading(true);
 
-      // Add signup_platform and signup_way to userData
       const signupData = {
         ...userData,
-        signup_platform: 'lackoff',
+        signup_platform: platform,
         signup_way: 'email',
       };
 
       const data = await authAPI.signup(signupData);
+      setIsLoading(false);
+
+      // Email signup requires verification - don't save user/token
+      if (data.needsVerification) {
+        return { success: true, needsVerification: true, email: data.email };
+      }
+
+      setUser(data);
+      localStorage.setItem('user', JSON.stringify(data));
+      return { success: true };
+    } catch (err) {
+      setError(err.message);
+      setIsLoading(false);
+      return { success: false, error: err.message };
+    }
+  };
+
+  const googleLogin = async (credential, platform = 'lackoff') => {
+    try {
+      setError(null);
+      setIsLoading(true);
+      const data = await authAPI.googleAuth(credential, platform);
       setUser(data);
       localStorage.setItem('user', JSON.stringify(data));
       setIsLoading(false);
@@ -102,6 +126,7 @@ export const AuthProvider = ({ children }) => {
     error,
     login,
     signup,
+    googleLogin,
     logout,
     updateProfile,
     updatePassword,

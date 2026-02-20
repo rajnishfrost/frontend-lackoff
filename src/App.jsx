@@ -5,6 +5,8 @@ import Header from './components/Header';
 import AuthModal from './components/AuthModal';
 import Home from './pages/Home';
 import Profile from './pages/Profile';
+import LoginPage from './pages/LoginPage';
+import VerifyEmailPage from './pages/VerifyEmailPage';
 import './App.css';
 
 function App() {
@@ -21,16 +23,25 @@ function App() {
   return (
     <AuthProvider>
       <Router>
-        <div className="app">
-          <Header onLoginClick={handleLoginClick} />
-          <main className="main-content">
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/profile" element={<Profile />} />
-            </Routes>
-          </main>
-          <AuthModal isOpen={isAuthModalOpen} onClose={handleCloseAuthModal} />
-        </div>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
+          <Route
+            path="/*"
+            element={
+              <div className="app">
+                <Header onLoginClick={handleLoginClick} />
+                <main className="main-content">
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/profile" element={<Profile />} />
+                  </Routes>
+                </main>
+                <AuthModal isOpen={isAuthModalOpen} onClose={handleCloseAuthModal} />
+              </div>
+            }
+          />
+        </Routes>
       </Router>
     </AuthProvider>
   );

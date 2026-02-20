@@ -1,0 +1,102 @@
+import { useState, useEffect, useRef } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { authAPI } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import './LoginPage.css';
+
+const VerifyEmailPage = () => {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { login: authLogin } = useAuth();
+
+  const [status, setStatus] = useState('loading'); // loading | success | error
+  const [message, setMessage] = useState('');
+  const [userData, setUserData] = useState(null);
+  const hasVerified = useRef(false);
+
+  const token = searchParams.get('token');
+
+  useEffect(() => {
+    if (!token) {
+      setStatus('error');
+      setMessage('Invalid verification link. No token found.');
+      return;
+    }
+
+    if (hasVerified.current) return;
+    hasVerified.current = true;
+
+    verifyEmail();
+  }, [token]);
+
+  const verifyEmail = async () => {
+    try {
+      const data = await authAPI.verifyEmail(token);
+      setStatus('success');
+      setMessage(data.message || 'Email verified successfully!');
+      setUserData(data);
+    } catch (err) {
+      setStatus('error');
+      setMessage(err.message || 'Verification failed. The link may be expired.');
+    }
+  };
+
+  const handleLoginClick = () => {
+    if (userData?.token) {
+      // Auto-login: save user data to localStorage and redirect
+      const user = {
+        _id: userData._id,
+        name: userData.name,
+        email: userData.email,
+        token: userData.token,
+      };
+      localStorage.setItem('user', JSON.stringify(user));
+      window.location.href = '/';
+    } else {
+      navigate('/login');
+    }
+  };
+
+  return (
+    <div className="verify-email-page">
+      <div className="verify-card">
+        <div className="login-logo" onClick={() => navigate('/')}>
+          <img src="/lackoff.svg" alt="Lackoff Logo" className="login-logo-icon" />
+          <h1>Lackoff</h1>
+        </div>
+
+        {status === 'loading' && (
+          <>
+            <div className="verify-icon-loading">&#8987;</div>
+            <h2>Verifying your email...</h2>
+            <p className="verify-text">Please wait while we verify your email address.</p>
+          </>
+        )}
+
+        {status === 'success' && (
+          <>
+            <div className="verify-icon-success">&#10003;</div>
+            <h2>Email Verified!</h2>
+            <p className="verify-text">{message}</p>
+            <button className="submit-btn" onClick={handleLoginClick}>
+              Continue to Lackoff
+            </button>
+          </>
+        )}
+
+        {status === 'error' && (
+          <>
+            <div className="verify-icon-error">&#10007;</div>
+            <h2>Verification Failed</h2>
+            <p className="verify-text">{message}</p>
+            <button className="submit-btn" onClick={() => navigate('/login')}>
+              Go to Login
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default VerifyEmailPage;

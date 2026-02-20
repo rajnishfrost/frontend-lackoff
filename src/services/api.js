@@ -43,7 +43,67 @@ export const authAPI = {
     const data = await response.json();
 
     if (!response.ok) {
+      // Pass needsVerification flag through the error
+      if (data.needsVerification) {
+        const err = new Error(data.message || 'Login failed');
+        err.needsVerification = true;
+        err.email = data.email;
+        throw err;
+      }
       throw new Error(data.message || 'Login failed');
+    }
+
+    return data;
+  },
+
+  // Google Auth
+  googleAuth: async (credential, signup_platform) => {
+    const response = await fetch(`${API_URL}/auth/google`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ credential, signup_platform }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Google authentication failed');
+    }
+
+    return data;
+  },
+
+  // Verify email
+  verifyEmail: async (token) => {
+    const response = await fetch(`${API_URL}/auth/verify-email/${token}`, {
+      method: 'GET',
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Email verification failed');
+    }
+
+    return data;
+  },
+
+  // Resend verification email
+  resendVerification: async (email) => {
+    const response = await fetch(`${API_URL}/auth/resend-verification`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Failed to resend verification email');
     }
 
     return data;
