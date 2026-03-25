@@ -27,6 +27,7 @@ const LoginPage = () => {
 
   const platformParam = searchParams.get('platform');
   const logoutParam = searchParams.get('logout');
+  const redirectParam = searchParams.get('redirect');
   const platformConfig = resolvePlatform(platformParam);
 
   useEffect(() => {
@@ -51,6 +52,9 @@ const LoginPage = () => {
       if (token) {
         const url = new URL(platformConfig.redirectUrl);
         url.searchParams.set('token', token);
+        if (redirectParam) {
+          url.searchParams.set('redirect', redirectParam);
+        }
         window.location.href = url.toString();
       } else {
         window.location.href = platformConfig.redirectUrl;

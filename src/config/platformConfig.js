@@ -17,6 +17,12 @@ export const PLATFORMS = {
     redirectUrl: 'https://storage.lackoff.com',
     isExternal: true,
   },
+  familytrees: {
+    key: 'familytrees',
+    signupValue: 'family_tree',
+    redirectUrl: 'https://familytrees.lackoff.com',
+    isExternal: true,
+  },
 };
 
 export const DEFAULT_PLATFORM = 'lackoff';
