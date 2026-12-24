@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { authAPI } from '../services/api';
 import { resolvePlatform } from '../config/platformConfig';
+import { envUrl } from '../config/envUrl';
 import GoogleOneTapButton from '../components/GoogleOneTapButton';
 import '../components/AuthModal.css';
 import './LoginPage.css';
@@ -156,7 +157,7 @@ const LoginPage = () => {
   if (verificationSent) {
     return (
       <div className="login-page">
-        <a href="https://lackoff.com" className="login-back-btn">
+        <a href={envUrl('https://lackoff.com')} className="login-back-btn">
           ← Back to Lackoff
         </a>
         <div className="login-card">
@@ -202,7 +203,7 @@ const LoginPage = () => {
 
   return (
     <div className="login-page">
-      <a href="https://lackoff.com" className="login-back-btn">
+      <a href={envUrl('https://lackoff.com')} className="login-back-btn">
         ← Back to Lackoff
       </a>
       <div className="login-card">

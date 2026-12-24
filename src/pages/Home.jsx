@@ -1,7 +1,34 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { appAPI } from '../services/api';
+import { envUrl } from '../config/envUrl';
 import './Home.css';
+
+const AppName = ({ name }) => {
+  const containerRef = useRef(null);
+  const textRef = useRef(null);
+  const [isOverflowing, setIsOverflowing] = useState(false);
+
+  const checkOverflow = useCallback(() => {
+    if (containerRef.current && textRef.current) {
+      setIsOverflowing(textRef.current.scrollWidth > containerRef.current.clientWidth);
+    }
+  }, []);
+
+  useEffect(() => {
+    checkOverflow();
+    window.addEventListener('resize', checkOverflow);
+    return () => window.removeEventListener('resize', checkOverflow);
+  }, [checkOverflow, name]);
+
+  return (
+    <div className="app-name" ref={containerRef}>
+      <span ref={textRef} className={isOverflowing ? 'app-name-marquee' : ''}>
+        {name}
+      </span>
+    </div>
+  );
+};
 
 const Home = () => {
   const { isAuthenticated } = useAuth();
@@ -18,7 +45,8 @@ const Home = () => {
     try {
       setLoading(true);
       const data = await appAPI.getApps();
-      setApps(data);
+      // Live links stored in the DB -> local links in development
+      setApps(data.map((app) => ({ ...app, url: envUrl(app.url), icon: envUrl(app.icon) })));
       setError('');
     } catch (err) {
       setError(err.message);
@@ -100,7 +128,7 @@ const Home = () => {
                   <div className="app-icon">
                     {renderIcon(app)}
                   </div>
-                  <div className="app-name">{app.name}</div>
+                  <AppName name={app.name} />
                 </div>
               ))}
             </div>

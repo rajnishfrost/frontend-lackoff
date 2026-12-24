@@ -25,3 +25,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Per-environment values (selected by APP_ENV in .env)
+.env.development
+.env.mac
+.env.production

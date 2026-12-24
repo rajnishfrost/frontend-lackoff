@@ -1,3 +1,5 @@
+import { envUrl } from './envUrl';
+
 export const PLATFORMS = {
   lackoff: {
     key: 'lackoff',
@@ -8,19 +10,19 @@ export const PLATFORMS = {
   myhabits: {
     key: 'myhabits',
     signupValue: 'my_habit',
-    redirectUrl: 'https://myhabits.lackoff.com',
+    redirectUrl: envUrl('https://myhabits.lackoff.com'),
     isExternal: true,
   },
   storage: {
     key: 'storage',
     signupValue: 'storage',
-    redirectUrl: 'https://storage.lackoff.com',
+    redirectUrl: envUrl('https://storage.lackoff.com'),
     isExternal: true,
   },
   familytrees: {
     key: 'familytrees',
     signupValue: 'family_tree',
-    redirectUrl: 'https://familytrees.lackoff.com',
+    redirectUrl: envUrl('https://familytrees.lackoff.com'),
     isExternal: true,
   },
 };
