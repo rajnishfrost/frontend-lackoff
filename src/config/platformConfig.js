@@ -34,3 +34,16 @@ export function resolvePlatform(platformParam) {
   const normalized = platformParam.toLowerCase().trim();
   return PLATFORMS[normalized] || PLATFORMS[DEFAULT_PLATFORM];
 }
+
+// Look up a platform by the signup_platform value stored on the user
+// (lackoff | my_habit | storage | family_tree).
+export function platformFromSignupValue(signupValue) {
+  return Object.values(PLATFORMS).find((p) => p.signupValue === signupValue) || null;
+}
+
+export const PLATFORM_NAMES = {
+  lackoff: 'Lackoff',
+  myhabits: 'My Habits',
+  storage: 'Storage',
+  familytrees: 'Family Tree',
+};

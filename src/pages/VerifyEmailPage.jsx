@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { authAPI } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { resolvePlatform, platformFromSignupValue, PLATFORM_NAMES } from '../config/platformConfig';
 import './LoginPage.css';
 
 const VerifyEmailPage = () => {
@@ -15,6 +16,13 @@ const VerifyEmailPage = () => {
   const hasVerified = useRef(false);
 
   const token = searchParams.get('token');
+  const platformParam = searchParams.get('platform');
+
+  // Which app the user signed up from: the link's ?platform=, else what the API says.
+  const platform = platformParam
+    ? resolvePlatform(platformParam)
+    : platformFromSignupValue(userData?.signup_platform) || resolvePlatform(null);
+  const platformName = PLATFORM_NAMES[platform.key] || 'Lackoff';
 
   useEffect(() => {
     if (!token) {
@@ -51,9 +59,17 @@ const VerifyEmailPage = () => {
         token: userData.token,
       };
       localStorage.setItem('user', JSON.stringify(user));
-      window.location.href = '/';
+
+      if (platform.isExternal) {
+        // Same hand-off as the login page: the app reads ?token= and signs in.
+        const url = new URL(platform.redirectUrl);
+        url.searchParams.set('token', userData.token);
+        window.location.href = url.toString();
+      } else {
+        window.location.href = platform.redirectUrl;
+      }
     } else {
-      navigate('/login');
+      navigate(`/login?platform=${platform.key}`);
     }
   };
 
@@ -79,7 +95,7 @@ const VerifyEmailPage = () => {
             <h2>Email Verified!</h2>
             <p className="verify-text">{message}</p>
             <button className="submit-btn" onClick={handleLoginClick}>
-              Continue to Lackoff
+              Continue to {platformName}
             </button>
           </>
         )}
@@ -89,7 +105,7 @@ const VerifyEmailPage = () => {
             <div className="verify-icon-error">&#10007;</div>
             <h2>Verification Failed</h2>
             <p className="verify-text">{message}</p>
-            <button className="submit-btn" onClick={() => navigate('/login')}>
+            <button className="submit-btn" onClick={() => navigate(`/login?platform=${platform.key}`)}>
               Go to Login
             </button>
           </>
