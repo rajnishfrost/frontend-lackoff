@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Header from './components/Header';
@@ -8,6 +8,9 @@ import Profile from './pages/Profile';
 import LoginPage from './pages/LoginPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
 import './App.css';
+
+// Super admin panel: loaded only when opened, so the home page stays light.
+const AdminPage = lazy(() => import('./admin/AdminPage'));
 
 function App() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
@@ -35,6 +38,7 @@ function App() {
                   <Routes>
                     <Route path="/" element={<Home />} />
                     <Route path="/profile" element={<Profile />} />
+                    <Route path="/admin/:app?/:section?/:id?" element={<Suspense fallback={null}><AdminPage /></Suspense>} />
                   </Routes>
                 </main>
                 <AuthModal isOpen={isAuthModalOpen} onClose={handleCloseAuthModal} />

@@ -1,3 +1,5 @@
+import { visitInfo } from '../lib/track';
+
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 // Helper function to get auth headers
@@ -63,7 +65,7 @@ export const authAPI = {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ credential, signup_platform }),
+      body: JSON.stringify({ credential, signup_platform, visit: visitInfo() }),
     });
 
     const data = await response.json();
@@ -116,10 +118,12 @@ export const authAPI = {
       headers: getAuthHeaders(),
     });
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(data.message || 'Failed to fetch user');
+      const err = new Error(data.message || 'Failed to fetch user');
+      err.status = response.status;
+      throw err;
     }
 
     return data;
@@ -177,6 +181,44 @@ export const userAPI = {
 
     return data;
   },
+};
+
+// Profile photo (shared by every Lackoff app)
+export const photoAPI = {
+  url: (userId, version) => `${API_URL}/users/${userId}/photo${version ? `?v=${encodeURIComponent(version)}` : ''}`,
+
+  upload: async (blob) => {
+    const body = new FormData();
+    body.append('photo', blob, 'photo.jpg');
+    const { Authorization } = getAuthHeaders();
+    const response = await fetch(`${API_URL}/users/profile/photo`, {
+      method: 'POST',
+      headers: Authorization ? { Authorization } : {},
+      body,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || 'Failed to upload photo');
+    return data;
+  },
+
+  remove: async () => {
+    const response = await fetch(`${API_URL}/users/profile/photo`, { method: 'DELETE', headers: getAuthHeaders() });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || 'Failed to remove photo');
+    return data;
+  },
+};
+
+// Country / state / city lists for the address
+export const addressAPI = {
+  get: async (path) => {
+    const response = await fetch(`${API_URL}/address/${path}`);
+    if (!response.ok) throw new Error('Failed to load places');
+    return response.json();
+  },
+  countries: () => addressAPI.get('countries'),
+  states: (country) => addressAPI.get(`states/${encodeURIComponent(country)}`),
+  cities: (country, state) => addressAPI.get(`cities/${encodeURIComponent(country)}/${encodeURIComponent(state)}`),
 };
 
 // App API calls

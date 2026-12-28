@@ -1,0 +1,448 @@
+.role-management {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.role-management-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.role-management-header h2 {
+  font-size: 24px;
+  color: #f5f5f5;
+  margin: 0;
+}
+
+.btn-add-role {
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-add-role:hover {
+  background: #d4d4d4;
+}
+
+.roles-table-container {
+  background: #141414;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+  display: block;
+  max-height: calc(100vh - 200px);
+}
+
+.roles-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.roles-table thead {
+  background: #1c1c1c;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.roles-table th {
+  padding: 15px;
+  text-align: left;
+  font-weight: 600;
+  color: #f5f5f5;
+  border-bottom: 2px solid #222;
+  background: #1c1c1c;
+}
+
+.roles-table td {
+  padding: 15px;
+  border-bottom: 1px solid #1f1f1f;
+}
+
+.roles-table tbody tr:hover {
+  background: #1c1c1c;
+}
+
+.role-name-code {
+  background: #1c1c1c;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: monospace;
+}
+
+.module-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.module-badge {
+  background: #ffffff;
+  color: #000000;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.no-modules {
+  color: #7a7a7a;
+  font-size: 13px;
+  font-style: italic;
+}
+
+.system-badge {
+  background: #1c1c1c;
+  color: #f5f5f5;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.custom-badge {
+  background: #fff3e0;
+  color: #e65100;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.role-management .action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.role-management .btn-edit,
+.role-management .btn-delete {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.role-management .btn-edit {
+  background: #ffffff;
+  color: #000000;
+}
+
+.role-management .btn-edit:hover {
+  background: #d4d4d4;
+}
+
+.role-management .btn-delete {
+  background: #ffffff;
+  color: #000000;
+}
+
+.role-management .btn-delete:hover {
+  background: #d4d4d4;
+}
+
+/* Modal */
+.role-management .modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.role-management .modal-content {
+  background: #141414;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.role-management .modal-header {
+  padding: 20px;
+  border-bottom: 1px solid #222;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.role-management .modal-header h3 {
+  margin: 0;
+  font-size: 20px;
+  color: #f5f5f5;
+}
+
+.role-management .btn-close {
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  color: #a3a3a3;
+  cursor: pointer;
+  padding: 5px;
+  transition: all 0.2s;
+}
+
+.role-management .btn-close:hover {
+  color: #f5f5f5;
+  background: #1c1c1c;
+  border-radius: 4px;
+}
+
+.role-form {
+  padding: 20px;
+}
+
+.role-form .form-group {
+  margin-bottom: 20px;
+}
+
+.role-form .form-group label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 500;
+  color: #f5f5f5;
+}
+
+.role-form .form-group input[type="text"] {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #2a2a2a;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: all 0.2s;
+  box-sizing: border-box;
+}
+
+.role-form .form-group input[type="text"]:focus {
+  outline: none;
+  border-color: #fff;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+}
+
+.role-form .form-group input[disabled] {
+  background: #1c1c1c;
+  cursor: not-allowed;
+}
+
+.form-hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #7a7a7a;
+}
+
+.modules-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: #1c1c1c;
+  border-radius: 8px;
+  border: 1px solid #222;
+}
+
+.module-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.module-checkbox:hover {
+  background: #1c1c1c;
+}
+
+.module-checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: #000000;
+}
+
+.checkbox-label {
+  font-size: 14px;
+  color: #e5e5e5;
+  font-weight: 400;
+}
+
+.role-management .modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding-top: 10px;
+  border-top: 1px solid #222;
+}
+
+.role-management .btn-cancel,
+.role-management .btn-save {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.role-management .btn-cancel {
+  background: #1c1c1c;
+  color: #f5f5f5;
+}
+
+.role-management .btn-cancel:hover {
+  background: #262626;
+}
+
+.role-management .btn-save {
+  background: #ffffff;
+  color: #000000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.role-management .btn-save:hover {
+  background: #d4d4d4;
+}
+
+.role-management-loading {
+  padding: 40px;
+  text-align: center;
+  font-size: 16px;
+  color: #a3a3a3;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .role-management {
+    padding: 15px;
+    overflow-x: hidden;
+    min-height: 100vh;
+    padding-bottom: 20px;
+  }
+
+  .role-management-header {
+    flex-direction: column;
+    gap: 15px;
+    align-items: stretch;
+  }
+
+  .btn-add-role {
+    justify-content: center;
+  }
+
+  .roles-table-container {
+    overflow-x: scroll;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0;
+    padding: 0;
+    border-radius: 8px;
+    width: 100%;
+    max-height: calc(100vh - 180px);
+  }
+
+  .roles-table {
+    font-size: 11px;
+    min-width: 600px;
+    width: 600px;
+  }
+
+  .roles-table th,
+  .roles-table td {
+    padding: 10px 8px;
+    white-space: nowrap;
+  }
+
+  .roles-table th:first-child,
+  .roles-table td:first-child {
+    position: sticky;
+    left: 0;
+    background: #141414;
+    z-index: 10;
+    box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
+  }
+
+  .roles-table thead th:first-child {
+    background: #1c1c1c;
+    z-index: 11;
+  }
+
+  .roles-table tbody tr:hover td:first-child {
+    background: #1c1c1c;
+  }
+
+  .role-management .modal-content {
+    width: 85%;
+    max-height: 65vh;
+    overflow-y: auto;
+    border-radius: 16px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.5);
+    margin: 20px;
+  }
+
+  .role-management .modal-header {
+    padding: 15px;
+  }
+
+  .role-management .modal-header h3 {
+    font-size: 18px;
+  }
+
+  .role-form {
+    padding: 15px;
+  }
+
+  .role-form .form-group {
+    margin-bottom: 15px;
+  }
+
+  .role-management .modal-actions {
+    flex-direction: column;
+  }
+
+  .role-management .btn-cancel,
+  .role-management .btn-save {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .module-badges {
+    flex-wrap: wrap;
+  }
+
+  .module-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+  }
+}

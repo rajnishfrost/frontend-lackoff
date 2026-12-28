@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { appAPI } from '../services/api';
 import { envUrl } from '../config/envUrl';
+import { appKeyFromUrl, canOpenApp } from '../config/access';
 import './Home.css';
 
 const AppName = ({ name }) => {
@@ -31,7 +32,7 @@ const AppName = ({ name }) => {
 };
 
 const Home = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [selectedApp, setSelectedApp] = useState(null);
   const [apps, setApps] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -119,7 +120,7 @@ const Home = () => {
             <div className="no-apps-message">No apps available. Please add some apps.</div>
           ) : (
             <div className="app-grid">
-              {apps.map((app) => (
+              {apps.filter((app) => canOpenApp(user, appKeyFromUrl(app.url))).map((app) => (
                 <div
                   key={app._id}
                   className="app-card"

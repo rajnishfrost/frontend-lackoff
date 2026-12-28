@@ -1,0 +1,93 @@
+/* Styles the Storage admin screens relied on from the old Storage dashboard,
+   redrawn in the Lackoff black theme and scoped to the admin panel. */
+.admin-body--storage { color: #f5f5f5; }
+
+.admin-body--storage .breadcrumb {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 8px 0 12px; font-size: 14px;
+}
+.admin-body--storage .breadcrumb-item { color: #a3a3a3; cursor: pointer; }
+.admin-body--storage .breadcrumb-item:hover { color: #fff; text-decoration: underline; }
+.admin-body--storage .breadcrumb-separator { color: #555; }
+
+.admin-body--storage .toolbar-toggle-mobile { display: none; }
+
+.admin-body--storage .loading-state,
+.admin-body--storage .empty-state {
+  padding: 48px 16px; text-align: center; color: #8a8a8a;
+}
+/* An empty folder: the message spans the whole grid, centred. */
+.admin-body--storage .items-grid .empty-state { grid-column: 1 / -1; }
+.admin-body--storage .empty-state p { margin: 0; }
+/* Form controls in the Storage screens always use light text on dark. */
+.admin-body--storage select,
+.admin-body--storage input:not([type='checkbox']):not([type='radio']),
+.admin-body--storage textarea { color: #f5f5f5; color-scheme: dark; }
+.admin-body--storage select option { background: #141414; color: #f5f5f5; }
+
+.admin-body--storage .items-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px;
+}
+.admin-body--storage .item {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 14px 10px; border: 1px solid #222; border-radius: 12px; background: #0b0b0b;
+  transition: border-color .15s, background-color .15s;
+}
+.admin-body--storage .item:hover { border-color: #3a3a3a; background: #141414; }
+.admin-body--storage .item img,
+.admin-body--storage .item video { max-width: 100%; max-height: 100px; border-radius: 8px; object-fit: cover; }
+.admin-body--storage .item-name {
+  width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  text-align: center; font-size: 13px; color: #f5f5f5; cursor: pointer;
+}
+.admin-body--storage .file-info-btn {
+  position: absolute; top: 6px; right: 6px; padding: 4px; border: none; border-radius: 50%;
+  background: rgba(0,0,0,.6); color: #fff; cursor: pointer;
+}
+
+.admin-body--storage .items-list { border: 1px solid #222; border-radius: 12px; overflow: hidden; }
+.admin-body--storage .list-header,
+.admin-body--storage .list-item {
+  display: grid; grid-template-columns: minmax(0, 3fr) 1fr 1fr 60px; gap: 12px; align-items: center;
+  padding: 10px 16px;
+}
+.admin-body--storage .list-header { background: #141414; color: #8a8a8a; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.admin-body--storage .list-item { border-top: 1px solid #1a1a1a; font-size: 14px; }
+.admin-body--storage .list-item:hover { background: #111; }
+.admin-body--storage .list-col-name { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.admin-body--storage .file-viewer { display: flex; align-items: center; justify-content: center; max-height: 75vh; overflow: auto; }
+.admin-body--storage .file-viewer img,
+.admin-body--storage .file-viewer video { max-width: 100%; max-height: 75vh; }
+.admin-body--storage .no-preview { padding: 48px; text-align: center; color: #8a8a8a; }
+.admin-body--storage .modal-large { width: min(1000px, 94vw); }
+
+.admin-body--storage .btn-primary {
+  padding: 8px 18px; border: none; border-radius: 999px; background: #fff; color: #000; font-weight: 600; cursor: pointer;
+}
+.admin-body--storage .btn-primary:hover { background: #d4d4d4; }
+
+.admin-body--storage .ss-breadcrumb-item { color: #a3a3a3; }
+.admin-body--storage .ss-breadcrumb-clickable { cursor: pointer; }
+.admin-body--storage .ss-breadcrumb-clickable:hover { color: #fff; }
+
+@media (max-width: 640px) {
+  .admin-body--storage .list-header,
+  .admin-body--storage .list-item { grid-template-columns: minmax(0, 1fr) 70px 40px; }
+  .admin-body--storage .list-col-type { display: none; }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Inputs without a background of their own get a dark one (lowest priority,
+   so each screen's own styles still win). */
+:where(.admin-body--storage) :where(select, input:not([type='checkbox']):not([type='radio']), textarea) {
+  background-color: #0b0b0b;
+}
+
+/* Lackoff's global button style adds large padding; the Storage screens'
+   small icon buttons need none, or their icons get squeezed to nothing. */
+.admin-body--storage .ss-btn,
+.admin-body--storage .ss-btn-nav,
+.admin-body--storage .ss-btn-action { padding: 0; }
+.admin-body--storage button svg { flex-shrink: 0; }
