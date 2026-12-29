@@ -35,8 +35,8 @@ const AuthLayout = ({ platformKey, children }) => {
 
   return (
     <div className="login-page">
-      <a href={envUrl('https://lackoff.com')} className="login-back-btn">
-        ← Back to Lackoff
+      <a href={envUrl('https://lackoff.com')} className="login-back-btn" aria-label="Back to Lackoff">
+        ← <span className="login-back-long">Back to </span>Lackoff
       </a>
       <div className="login-split">
         <aside className="login-brand">
