@@ -1,5 +1,9 @@
 import { lazy } from 'react';
 
+// Every app uses the one Lackoff account, so people are managed in one place:
+// Lackoff -> Accounts (each account's page shows its habits, family tree and
+// Storage settings). Apps list only what is theirs alone.
+//
 // Products managed from lackoff.com/admin. Each product lists its own modules
 // (shown under it in the left menu), so the screen depends on the product chosen.
 // `permission` is what a role needs to open the module; `superAdminOnly` modules
@@ -22,23 +26,10 @@ export const ADMIN_APPS = [
     name: 'Storage',
     icon: '/apps/storage.svg',
     sections: [
-      { slug: 'users', label: 'Users', permission: 'storage.admin', component: lazy(() => import('./storage/UserManagement')) },
       { slug: 'system-storage', label: 'System storage', permission: 'storage.admin', component: lazy(() => import('./storage/SystemStorageManagement')) },
       { slug: 'shares', label: 'Shares', permission: 'storage.admin', component: lazy(() => import('./storage/StorageShares')) },
       { slug: 'roles', label: 'Storage roles', permission: 'storage.admin', component: lazy(() => import('./storage/RoleManagement')) },
     ],
-  },
-  {
-    key: 'myhabits',
-    name: 'My Habits',
-    icon: '/apps/myhabits.svg',
-    sections: [{ slug: 'users', label: 'Users', permission: 'myhabits.admin', component: lazy(() => import('./sections/MyHabitsUsers')) }],
-  },
-  {
-    key: 'familytrees',
-    name: 'Family Tree',
-    icon: '/apps/familytrees.svg',
-    sections: [{ slug: 'users', label: 'Users & trees', permission: 'familytrees.admin', component: lazy(() => import('./sections/FamilyTreeUsers')) }],
   },
 ];
 

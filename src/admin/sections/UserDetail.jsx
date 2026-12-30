@@ -4,6 +4,7 @@ import useAdminData from '../useAdminData';
 import { Stat, StateMessage } from '../ui';
 import { APP_LABELS, PLATFORM_LABELS, formatDate, formatDateTime, timeAgo } from '../format';
 import { photoAPI } from '../../services/api';
+import AccountApps from './AccountApps';
 
 const EVENT_LABELS = {
   page_view: 'Opened page',
@@ -157,6 +158,8 @@ export default function UserDetail({ id }) {
           )}
         </section>
       </div>
+
+      <AccountApps user={user} />
 
       <section className="user-detail__activity">
         <div className="admin-toolbar">

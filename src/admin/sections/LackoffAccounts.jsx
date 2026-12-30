@@ -7,6 +7,9 @@ import { APP_LABELS, PLATFORM_LABELS, formatDate, matches, timeAgo } from '../fo
 import { useAuth } from '../../context/AuthContext';
 import UserDetail from './UserDetail';
 
+const APP_ICONS = { lackoff: '/lackoff.svg', myhabits: '/apps/myhabits.svg', storage: '/apps/storage.svg', familytrees: '/apps/familytrees.svg' };
+const APP_ORDER = ['storage', 'myhabits', 'familytrees', 'lackoff'];
+
 const sourceOf = (u) => u.signupSource?.utmSource || u.signupSource?.referrerHost || '';
 const placeOf = (u) => [u.signupSource?.city, u.signupSource?.country].filter(Boolean).join(', ');
 
@@ -54,6 +57,7 @@ function AccountList() {
   const [q, setQ] = useState('');
   const [platform, setPlatform] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
+  const [usesFilter, setUsesFilter] = useState('');
   const canManage = !!me?.isSuperAdmin; // only the super admin gives out roles
   const roleList = roles.data || [];
   const defaultRole = roleList.find((r) => r.isDefault);
@@ -62,7 +66,11 @@ function AccountList() {
   const all = (data || []).map((u) => (u._id in changed ? { ...u, role: changed[u._id] } : u));
   const roleOf = (u) => (u.isSuperAdmin ? 'super-admin' : u.role || defaultRole?._id || '');
   const rows = all.filter(
-    (u) => matches(u, q) && (!platform || u.signup_platform === platform) && (!roleFilter || roleOf(u) === roleFilter)
+    (u) =>
+      matches(u, q) &&
+      (!platform || u.signup_platform === platform) &&
+      (!roleFilter || roleOf(u) === roleFilter) &&
+      (!usesFilter || (u.appsUsed || []).includes(usesFilter))
   );
 
   return (
@@ -86,6 +94,14 @@ function AccountList() {
             </option>
           ))}
         </select>
+        <select className="admin-select" value={usesFilter} onChange={(e) => setUsesFilter(e.target.value)} aria-label="Uses app">
+          <option value="">Uses: any app</option>
+          {APP_ORDER.filter((k) => k !== 'lackoff').map((k) => (
+            <option key={k} value={k}>
+              Uses {APP_LABELS[k]}
+            </option>
+          ))}
+        </select>
         {data && <span className="admin-count">{rows.length} of {data.length}</span>}
       </div>
       <StateMessage loading={loading} error={error} onRetry={reload} empty={data && !rows.length && 'No accounts match.'} />
@@ -97,6 +113,7 @@ function AccountList() {
                 <th>Name</th>
                 <th>Role</th>
                 <th>Signed up from</th>
+                <th>Apps used</th>
                 <th>Came from</th>
                 <th>Place</th>
                 <th>Log-ins</th>
@@ -126,6 +143,17 @@ function AccountList() {
                   <td>
                     {PLATFORM_LABELS[u.signup_platform] || u.signup_platform}
                     <span className="admin-muted admin-cap admin-small"> · {u.signup_way}</span>
+                  </td>
+                  <td>
+                    {(u.appsUsed || []).filter((k) => k !== 'lackoff').length ? (
+                      <span className="admin-apps-used">
+                        {APP_ORDER.filter((k) => k !== 'lackoff' && u.appsUsed.includes(k)).map((k) => (
+                          <img key={k} src={APP_ICONS[k]} alt={APP_LABELS[k]} title={APP_LABELS[k]} />
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="admin-muted">—</span>
+                    )}
                   </td>
                   <td className="admin-muted">{sourceOf(u) || (u.signupSource ? 'Direct' : '—')}</td>
                   <td className="admin-muted">{placeOf(u) || '—'}</td>

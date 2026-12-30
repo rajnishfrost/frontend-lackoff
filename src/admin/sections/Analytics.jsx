@@ -36,6 +36,72 @@ const rangeTimes = (range, custom) => {
 };
 
 /** Ranked list with a thin bar per row. Click a row to filter by it, when allowed. */
+/**
+ * Which app each account first signed up from, split by how (Google / email),
+ * next to how many people used that app in the same period: where users come
+ * from, and which product to put more work into.
+ */
+function SignupTable({ data }) {
+  const byApp = {};
+  for (const r of data.signupsByAppWay || []) {
+    const row = (byApp[r.app] ||= { app: r.app, total: 0, google: 0, email: 0, other: 0 });
+    row.total += r.count;
+    if (r.way === 'google') row.google += r.count;
+    else if (r.way === 'email') row.email += r.count;
+    else row.other += r.count;
+  }
+  const usedBy = Object.fromEntries((data.appUsage || []).map((a) => [a.key, a.users]));
+  for (const k of Object.keys(APP_LABELS)) byApp[k] ||= { app: k, total: 0, google: 0, email: 0, other: 0 };
+  const rows = Object.values(byApp).sort((a, b) => b.total - a.total || (usedBy[b.app] || 0) - (usedBy[a.app] || 0));
+  const total = rows.reduce((n, r) => n + r.total, 0);
+  const max = Math.max(1, ...rows.map((r) => r.total));
+  const anyOther = rows.some((r) => r.other);
+  const pct = (n) => (total ? `${Math.round((n / total) * 100)}%` : '—');
+
+  return (
+    <section className="admin-card">
+      <h4 className="admin-card__title">Where users come from</h4>
+      <p className="admin-muted admin-small">
+        Every account is one Lackoff account. This is the app each one signed up from first, and how, for the period above; "Used it" is how many
+        accounts opened that app in the same period.
+      </p>
+      <div className="admin-table-wrap">
+        <table className="admin-table signup-table">
+          <thead>
+            <tr>
+              <th>Signed up from</th>
+              <th className="num">Sign-ups</th>
+              <th>Share</th>
+              <th className="num">With Google</th>
+              <th className="num">With email</th>
+              {anyOther && <th className="num">Other</th>}
+              <th className="num">Used it</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r.app} className={i === 0 && r.total > 0 ? 'top' : ''}>
+                <td>
+                  <strong>{APP_LABELS[r.app] || r.app}</strong>
+                </td>
+                <td className="num">{r.total.toLocaleString()}</td>
+                <td>
+                  <span className="bar" style={{ width: `${Math.round((r.total / max) * 80)}px` }} aria-hidden="true" />
+                  <span className="admin-muted">{pct(r.total)}</span>
+                </td>
+                <td className="num">{r.google.toLocaleString()}</td>
+                <td className="num">{r.email.toLocaleString()}</td>
+                {anyOther && <td className="num admin-muted">{r.other.toLocaleString()}</td>}
+                <td className="num">{(usedBy[r.app] || 0).toLocaleString()}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
 function BarList({ title, rows, empty = 'Nothing yet.', onPick, picked }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
   return (
@@ -199,6 +265,8 @@ export default function Analytics() {
             <Stat label="Accounts active" value={t.activeUsers.toLocaleString()} />
             <Stat label="Accounts in total" value={t.totalUsers.toLocaleString()} />
           </div>
+
+          <SignupTable data={data} />
 
           <section className="admin-card">
             <div className="admin-segmented admin-segmented--sm" role="group" aria-label="Measure">

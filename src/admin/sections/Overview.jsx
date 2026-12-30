@@ -39,7 +39,7 @@ export default function Overview() {
           ))
         }
       </AppCard>}
-      {can(user, 'myhabits.admin') && <AppCard app="myhabits" title="My Habits" icon="/apps/myhabits.svg" path="/admin/myhabits/users">
+      {can(user, 'myhabits.admin') && <AppCard app="myhabits" title="My Habits" icon="/apps/myhabits.svg" path="/admin/lackoff/accounts">
         {(q) =>
           statsOr(q, (d) => (
             <>
@@ -50,7 +50,7 @@ export default function Overview() {
           ))
         }
       </AppCard>}
-      {can(user, 'familytrees.admin') && <AppCard app="familytrees" title="Family Tree" icon="/apps/familytrees.svg" path="/admin/familytrees/users">
+      {can(user, 'familytrees.admin') && <AppCard app="familytrees" title="Family Tree" icon="/apps/familytrees.svg" path="/admin/lackoff/accounts">
         {(q) =>
           statsOr(q, (d) => (
             <>
@@ -65,11 +65,11 @@ export default function Overview() {
         <header className="admin-card__head">
           <img src="/apps/storage.svg" alt="" />
           <h2>Storage</h2>
-          <Link to="/admin/storage/users" className="admin-link">
+          <Link to="/admin/storage/system-storage" className="admin-link">
             Manage →
           </Link>
         </header>
-        <p className="admin-muted">Users, storage paths, the server's disks and roles.</p>
+        <p className="admin-muted">The server's disks, shares and roles. Each person's space and folder are on their account page.</p>
       </section>}
     </div>
   );
