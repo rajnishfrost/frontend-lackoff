@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import axios from 'axios';
-import InfiniteScroll from 'react-infinite-scroll-component';
 import {
   FaFolder, FaFile, FaArrowLeft, FaHome, FaTrash, FaEye, FaDownload,
   FaFilePdf, FaFileImage, FaFileVideo, FaFileAudio, FaFileCode,
@@ -27,7 +26,29 @@ const triggerBrowserDownload = (url) => {
   link.remove();
 };
 
-const ITEMS_PER_PAGE = 25;
+const ITEMS_PER_PAGE = 30;
+
+// Loads the next page when it scrolls into view - whichever element is the one
+// scrolling (the admin page scrolls the window, not this list) - with a button
+// as a fallback.
+function LoadMore({ hasMore, onMore, remaining }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !hasMore) return undefined;
+    const io = new IntersectionObserver((entries) => entries[0].isIntersecting && onMore(), { rootMargin: '400px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasMore, onMore]);
+  if (!hasMore) return null;
+  return (
+    <div ref={ref} className="ss-loading-more">
+      <button type="button" className="ss-load-more-btn" onClick={onMore}>
+        Show {Math.min(ITEMS_PER_PAGE, remaining)} more · {remaining} left
+      </button>
+    </div>
+  );
+}
 
 const formatFileSize = (bytes) => {
   if (bytes === null || bytes === undefined) return '-';
@@ -81,7 +102,7 @@ const getFileIcon = (name, isDirectory) => {
 
 const getFileType = (name) => {
   const ext = name.split('.').pop().toLowerCase();
-  const imageExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+  const imageExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'heic', 'heif'];
   const videoExts = ['mp4', 'webm', 'mov'];
   const audioExts = ['mp3', 'wav', 'ogg', 'm4a'];
   if (imageExts.includes(ext)) return 'image';
@@ -165,6 +186,14 @@ const SystemStorageManagement = () => {
     const token = getLackoffToken();
     return `${API_URL}/system-storage/view?path=${encodeURIComponent(filePath)}&token=${token}`;
   };
+  // Small WebP copies for tiles and the photo viewer: a 4K original is several
+  // MB (HEIC does not even display in browsers). GIF/SVG keep the original.
+  const getThumbUrl = (filePath) =>
+    `${API_URL}/system-storage/thumb?path=${encodeURIComponent(filePath)}&token=${getLackoffToken()}`;
+  const getImageUrl = (filePath) =>
+    /\.(gif|svg)$/i.test(filePath)
+      ? getViewUrl(filePath)
+      : `${API_URL}/system-storage/preview?path=${encodeURIComponent(filePath)}&token=${getLackoffToken()}`;
 
   const fetchDrives = useCallback(async () => {
     try {
@@ -310,9 +339,9 @@ const SystemStorageManagement = () => {
   };
 
   // Infinite scroll - load more items
-  const loadMore = () => {
+  const loadMore = useCallback(() => {
     setDisplayCount(prev => prev + ITEMS_PER_PAGE);
-  };
+  }, []);
 
   // Preview navigation helpers
   const getPreviewableFiles = (type) => {
@@ -482,16 +511,14 @@ const SystemStorageManagement = () => {
       onClick={() => !item.error && handleItemClick(item)}
     >
       <div className="ss-grid-thumbnail">
-        {fileType === 'image' ? (
-          <img src={getViewUrl(item.path)} alt={item.name} className="ss-grid-thumb-img" loading="lazy" onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling && (e.target.nextSibling.style.display = 'flex'); }} />
-        ) : fileType === 'video' ? (
-          <video src={getViewUrl(item.path)} className="ss-grid-thumb-img" preload="metadata" muted />
+        {fileType === 'image' || fileType === 'video' ? (
+          <img src={getThumbUrl(item.path)} alt={item.name} className="ss-grid-thumb-img" loading="lazy" decoding="async" onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling && (e.target.nextSibling.style.display = 'flex'); }} />
         ) : (
           <div className="ss-grid-icon-large">
             {getFileIcon(item.name, item.isDirectory)}
           </div>
         )}
-        {fileType === 'image' && (
+        {(fileType === 'image' || fileType === 'video') && (
           <div className="ss-grid-icon-large ss-grid-thumb-fallback" style={{ display: 'none' }}>
             {getFileIcon(item.name, false)}
           </div>
@@ -680,30 +707,16 @@ const SystemStorageManagement = () => {
             <span className="ss-col-actions">Actions</span>
           </div>
 
-          <InfiniteScroll
-            dataLength={visibleItems.length}
-            next={loadMore}
-            hasMore={hasMore}
-            loader={<div className="ss-loading-more"><FaSpinner className="ss-spinner" /> Loading more...</div>}
-            scrollableTarget="ssScrollableList"
-          >
-            {visibleItems.map((item, index) => renderListRow(item, index))}
-          </InfiniteScroll>
+          {visibleItems.map((item, index) => renderListRow(item, index))}
+          <LoadMore hasMore={hasMore} onMore={loadMore} remaining={sortedItems.length - displayCount} />
         </div>
       ) : (
         /* GRID VIEW with InfiniteScroll */
         <div className="ss-grid-wrapper" id="ssScrollableGrid">
-          <InfiniteScroll
-            dataLength={visibleItems.length}
-            next={loadMore}
-            hasMore={hasMore}
-            loader={<div className="ss-loading-more"><FaSpinner className="ss-spinner" /> Loading more...</div>}
-            scrollableTarget="ssScrollableGrid"
-          >
-            <div className="ss-grid">
-              {visibleItems.map((item, index) => renderGridCard(item, index))}
-            </div>
-          </InfiniteScroll>
+          <div className="ss-grid">
+            {visibleItems.map((item, index) => renderGridCard(item, index))}
+          </div>
+          <LoadMore hasMore={hasMore} onMore={loadMore} remaining={sortedItems.length - displayCount} />
         </div>
       )}
 
@@ -737,7 +750,7 @@ const SystemStorageManagement = () => {
           )}
 
           <img
-            src={previewFile.viewUrl}
+            src={getImageUrl(previewFile.path)}
             alt={previewFile.name}
             className="ss-fullscreen-image"
             onClick={(e) => e.stopPropagation()}

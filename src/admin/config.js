@@ -24,6 +24,7 @@ export const ADMIN_APPS = [
     sections: [
       { slug: 'users', label: 'Users', permission: 'storage.admin', component: lazy(() => import('./storage/UserManagement')) },
       { slug: 'system-storage', label: 'System storage', permission: 'storage.admin', component: lazy(() => import('./storage/SystemStorageManagement')) },
+      { slug: 'shares', label: 'Shares', permission: 'storage.admin', component: lazy(() => import('./storage/StorageShares')) },
       { slug: 'roles', label: 'Storage roles', permission: 'storage.admin', component: lazy(() => import('./storage/RoleManagement')) },
     ],
   },

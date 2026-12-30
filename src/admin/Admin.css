@@ -516,3 +516,29 @@
 
 /* Text values (times, app names) in the account's stat tiles */
 .user-detail .admin-stat__value { font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Storage -> Shares */
+.admin-block { display: block; }
+.admin-btn--sm { padding: 6px 14px; font-size: 13px; }
+.admin-btn--danger { background: #3a1212; color: #fecaca; border: 1px solid #5b1d1d; }
+.admin-btn--danger:hover { background: #4c1717; }
+.admin-btn:disabled { opacity: 0.5; cursor: default; }
+.admin-pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 16px; font-size: 13px; }
+.admin-shares__n { opacity: 0.6; font-variant-numeric: tabular-nums; }
+.admin-shares--loading { opacity: 0.6; transition: opacity 0.15s; }
+.admin-shares td { vertical-align: top; }
+.admin-shares__item strong,
+.admin-shares__item span { display: block; max-width: 340px; overflow: hidden; text-overflow: ellipsis; }
+.admin-shares__with { white-space: normal !important; min-width: 260px; max-width: 460px; }
+.admin-shares__person { display: inline-flex; align-items: center; gap: 2px; }
+.admin-shares__x {
+  margin-left: 4px; width: 18px; height: 18px; padding: 0; border: none; border-radius: 50%;
+  background: transparent; color: #8a8a8a; font-size: 14px; line-height: 1; cursor: pointer;
+}
+.admin-shares__x:hover { background: #3a1212; color: #fecaca; }
+.admin-shares__status { padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #1e1e1e; color: #d4d4d4; }
+.admin-shares__status--active { background: #0f2e1a; color: #86efac; }
+.admin-shares__status--revoked { background: #3a1212; color: #fecaca; }
+.admin-shares__status--expired,
+.admin-shares__status--paused { background: #2e2408; color: #fcd34d; }
+.admin-shares__actions { text-align: right; }
